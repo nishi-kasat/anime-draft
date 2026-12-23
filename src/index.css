@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* ── Shonen Energy tokens (design doc: Visual identity) ───────────────────── */
+:root, :root[data-mode=light] {
+  color-scheme: light;
+  --bg: #FFF7E0;        /* page */
+  --ink: #111111;       /* text, borders, hard shadows */
+  --card: #FFFFFF;      /* panels */
+  --sidebar: #FFFFFF;   /* "Your team" panel */
+  --card2: #FFF7E0;     /* palette cards, filled slots */
+  --ctrl: #FFFFFF;      /* header pills */
+  --dash: #111111;      /* empty-slot dashes */
+  --mute: #5E5866;
+  --line: #111111;
+  --dots: rgba(17,17,17,.12);
+  --blob: rgba(255,122,26,.10);
+  --accent: #FF7A1A;
+  --on-accent: #111111;
+  --p1: #E4233A;
+  --p2: #1E6FD9;
+  --win: #14904A;
+  --slot-border: 2px solid #111111;
+}
+:root[data-mode=dark] {
+  color-scheme: dark;
+  --bg: #17121D;
+  --ink: #F4EFE2;
+  --card: #1F1A29;
+  --sidebar: #0F0C14;
+  --card2: #2B2438;
+  --ctrl: #231C2E;
+  --dash: #5C5467;
+  --mute: #8A8299;
+  --line: #F4EFE2;
+  --dots: rgba(244,239,226,.08);
+  --blob: rgba(255,122,26,.16);
+  --accent: #FF7A1A;
+  --on-accent: #17121D;
+  --p1: #FF4D5E;
+  --p2: #5CA8FF;
+  --win: #3DDC8A;
+  --slot-border: 0 solid transparent;
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card2: var(--card2);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-p1: var(--p1);
+  --color-p2: var(--p2);
+  --color-win: var(--win);
+  --color-accent: var(--accent);
+  --font-display: "Bungee", "Impact", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  * { min-width: 0; }
+  html, body, #root { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-weight: 500; font-size: 16px; line-height: 1.5; overflow-x: clip; }
+  button, input, select { font: inherit; color: inherit; }
+  input, select { font-size: 16px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+}
+
+/* Theme switch: crossfade colours only. */
+.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, fill .2s ease, stroke .2s ease !important;
+}
+
+/* Halftone dots + accent blob in page corners */
+.halftone { position: relative; isolation: isolate; overflow-x: clip; }
+.halftone::before { content: ""; position: absolute; z-index: -1; top: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%;
+  background-image: radial-gradient(var(--dots) 2.4px, transparent 2.6px); background-size: 16px 16px; pointer-events: none; }
+.halftone::after { content: ""; position: absolute; z-index: -1; bottom: -60px; left: -60px; width: 220px; height: 220px; border-radius: 50%; background: var(--blob); pointer-events: none; }
+
+/* Comic panel */
+.panel { background: var(--card); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--shadow, var(--ink)); }
+.panel.side { background: var(--sidebar); }
+.display { font-family: var(--font-display); letter-spacing: 1px; line-height: 1.05; }
+.headline { font-family: var(--font-display); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--accent); }
+.micro { font-size: 14px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* Header pills */
+.ctrl { display: inline-flex; align-items: center; gap: 10px; background: var(--ctrl); border: 3px solid var(--ink); border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 12px; letter-spacing: 1px; }
+.ctrl.round { border-radius: 999px; padding: 7px 14px; font-size: 11px; }
+.tag-ink { background: var(--ink); color: var(--bg); padding: 7px 16px; border-radius: 8px; font-size: 13px; letter-spacing: 1px; font-weight: 800; }
+.iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink); background: var(--ctrl); display: grid; place-items: center; font-weight: 800; }
+
+/* Chunky buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 3px solid var(--ink); border-radius: 10px; padding: 10px 24px;
+  font-family: var(--font-display); font-size: 14px; letter-spacing: 1px; box-shadow: 4px 4px 0 var(--ink); transition: transform .1s, box-shadow .1s; cursor: pointer; background: var(--card); color: var(--ink); }
+.btn:hover:not(:disabled) { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.accent { background: var(--accent); color: var(--on-accent); }
+.btn.inkfill { background: var(--ink); color: var(--bg); }
+
+/* Per-character accent: light uses the anime hue, dark shifts it brighter. */
+.acc { --ac: var(--a); --onac: var(--on-a, #fff); }
+:root[data-mode=dark] .acc { --ac: color-mix(in oklab, var(--a) 72%, #ffffff); --onac: #17121D; }
+@supports (color: oklch(from red l c h)) {
+  :root[data-mode=dark] .acc { --ac: oklch(from var(--a) max(l, 0.74) calc(c * 1.15) h); }
+}
+
+/* Palette card (tilted ±2°, straightens on hover) */
+.pcard { position: relative; background: var(--card2); border: 3px solid var(--ink); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  transform: rotate(var(--tilt, -2deg)); transition: transform .15s; }
+.pcard.tappable { cursor: pointer; }
+.pcard.tappable:hover, .pcard[aria-pressed=true] { transform: translateY(-6px) rotate(0deg); }
+.pcard[aria-pressed=true] { box-shadow: 6px 6px 0 var(--accent); }
+.pcard.picked { transform: translateY(-6px) rotate(0deg); box-shadow: 6px 6px 0 var(--team, var(--accent)); }
+.pcard.dropped { opacity: .45; }
+.pcard .stripe { display: block; flex-shrink: 0; width: 100%; height: 8px; border-radius: 4px; background: var(--ac); }
+
+.avatar { border-radius: 50%; background: var(--ac); color: var(--onac); border: 3px solid var(--ink); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; position: relative; overflow: hidden; }
+.chip { display: inline-block; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; letter-spacing: .3px; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
+.rolepill { display: inline-flex; align-items: center; min-height: 44px; border: 3px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; background: var(--card); transition: transform .1s, box-shadow .1s, background-color .1s; }
+.rolepill:hover { background: var(--accent); color: var(--on-accent); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+.qdot { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+:root[data-mode=dark] .qdot { background: var(--dash); color: var(--ink); }
+
+/* Team slot rows */
+.slot { display: flex; align-items: center; gap: 12px; border-radius: 10px; padding: 8px 12px; min-height: 54px; }
+.slot.filled { background: var(--card2); border: var(--slot-border); }
+:root[data-mode=dark] .slot.filled { background: var(--ctrl); }
+.slot.empty { border: 2px dashed var(--dash); }
+.slot.empty .avatar { border: 2px dashed var(--dash); background: transparent; color: var(--mute); }
+:root[data-mode=light] .slot.empty, :root:not([data-mode]) .slot.empty { color: var(--ink); }
+:root[data-mode=dark] .slot.empty { color: var(--mute); }
+
+/* Stamps for opponent actions */
+.stamp { position: absolute; z-index: 5; font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; padding: 6px 14px; border: 3px solid var(--ink); border-radius: 10px; background: var(--accent); color: var(--on-accent); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-6deg); }
+
+@keyframes pop { from { transform: scale(.9); opacity: 0 } to { transform: none; opacity: 1 } }
+.pop { animation: pop .3s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes slotin { 0% { transform: translateX(-14px) scale(.96); opacity: 0; box-shadow: 0 0 0 0 var(--accent) } 60% { transform: none; opacity: 1; box-shadow: 0 0 0 4px var(--accent) } 100% { box-shadow: 0 0 0 0 transparent } }
+.slotin { animation: slotin .7s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes stampin { from { transform: rotate(-6deg) scale(1.8); opacity: 0 } to { transform: rotate(-6deg) scale(1); opacity: 1 } }
+.stamp { animation: stampin .25s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes rise { from { transform: translateY(12px); opacity: 0 } to { transform: none; opacity: 1 } }
+.rise { animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes thinking { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+.thinking { animation: thinking 1s ease-in-out infinite; }
+
+/* Clash */
+.flip { perspective: 1200px; }
+.flip-inner { position: relative; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3,1.3,.5,1); transform: rotateY(180deg); }
+.flip.shown .flip-inner { transform: rotateY(0deg); }
+.face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.back { position: absolute; inset: 0; transform: rotateY(180deg); }
+@keyframes slam { 0% { transform: scale(1.6); opacity: 0 } 60% { transform: scale(.96); opacity: 1 } 100% { transform: none } }
+.slam { animation: slam .55s cubic-bezier(.2,.8,.2,1) both; }
+.clashcard { background: var(--card2); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--ink); transition: transform .5s cubic-bezier(.2,.9,.3,1.2), opacity .5s, box-shadow .3s; }
+.clashcard.winner { transform: translateY(-6px) rotate(-1deg) scale(1.03); box-shadow: 10px 10px 0 var(--win); }
+.clashcard.loser { opacity: .55; transform: scale(.96); }
+@keyframes bump { 0% { transform: scale(1) } 40% { transform: scale(1.35) } 100% { transform: scale(1) } }
+.bump { animation: bump .45s ease-out; }
+@keyframes beat { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.beatbar { transform-origin: left; animation: beat linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop, .rise, .slam, .bump, .beatbar, .slotin, .stamp, .thinking { animation: none !important; }
+  .flip-inner, .clashcard, .pcard { transition: none !important; }
+}
